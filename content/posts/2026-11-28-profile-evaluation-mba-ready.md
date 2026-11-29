@@ -148,6 +148,6 @@ An MBA-ready profile is not necessarily a perfect profile.
 
 It is a profile where your academic readiness, professional experience, career goals and application strategy work together to make a credible case for why you belong in the program.
 
-[Astradmit](/contact.html) believes candidates deserve an honest assessment rather than false reassurance or generic advice. Our mentoring approach helps you understand where you stand, identify the areas that matter most and build a realistic roadmap around your goals and timeline.
+[Astradmit](/contact.html) believes candidates deserve an honest assessment rather than false reassurance or generic advice. Our advisory approach helps you understand where you stand, identify the areas that matter most and build a realistic roadmap around your goals and timeline.
 
 *The objective is not to make your profile look perfect. It is to help you present the strongest and most authentic version of your candidacy.*

@@ -1,6 +1,6 @@
 # Astradmit website
 
-Static website for Astradmit (MBA and Master's mentoring), hosted on Firebase Hosting.
+Static website for Astradmit (independent MBA and Master's admissions advisory), hosted on Firebase Hosting.
 
 - `site/` holds the website files that are published.
 - `firebase.json` and `.firebaserc` configure Firebase Hosting.
