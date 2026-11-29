@@ -244,7 +244,7 @@ if (posts.length) {
   const re = /<!--POSTS:START-->[\s\S]*?<!--POSTS:END-->/;
   fs.writeFileSync(resourcesPath, resourcesSrc.replace(re, () => `<!--POSTS:START-->\n${listing(1)}\n<!--POSTS:END-->`));
 }
-const CTA = `<section class="cta-band"><div class="container reveal"><h2>Want help turning this into a plan?</h2><p>Book a free 1:1 consultation and we will look at your profile, your goals and your timeline together.</p><a class="btn btn-gold" href="${BOOK}"${BOOK_ATTR}>Book a 1:1 Consultation</a></div></section>`;
+const CTA = `<section class="cta-band"><div class="container reveal"><h2>Want help turning this into a plan?</h2><p>Book a free 15-minute Consultation and we will look at your profile, goals and timeline together.</p><a class="btn btn-gold" href="${BOOK}"${BOOK_ATTR}>Book a free 15-minute Consultation</a></div></section>`;
 const hero = (crumbs, h1, lead) => `<section class="page-hero"><div class="container"><p class="crumbs">${crumbs}</p><h1>${h1}</h1>${lead}</div></section>`;
 for (let n = 2; n <= pageCount; n++) {
   const body = hero('<a href="/index.html">Home</a> / <a href="/resources.html">Resources</a> / Page ' + n, `Articles and videos, page ${n}`, '<p class="lead">Practical, honest guidance for MBA and Master\'s applicants.</p>')
@@ -269,7 +269,7 @@ ${isVideo ? videoFrame(p.yid, p.title, p.image) : (p.image ? `<img src="${esc(no
 ${bodyHtml}
 </div>
 ${p.tags.length ? `<p class="meta" style="margin-top:2em">Topics: ${p.tags.map(esc).join(', ')}</p>` : ''}
-<p class="quick" style="margin-top:2em">Written by <a href="/about.html#founder">${esc(p.author)}</a>, founder of Astradmit, who has spent over a decade helping MBA and Master's applicants. Astradmit offers mentoring and process guidance and does not guarantee admissions or scholarships.</p>
+<p class="quick" style="margin-top:2em">Written by <a href="/about.html#founder">${esc(p.author)}</a>, founder of Astradmit, who has spent over a decade helping MBA and Master's applicants. Astradmit offers independent advice and process guidance and does not guarantee admissions or scholarships.</p>
 ${nav}
 </article></div></section>` + CTA;
   const author = { '@type': 'Person', '@id': PERSON_ID, name: p.author, url: `${ORIGIN}/about.html` };

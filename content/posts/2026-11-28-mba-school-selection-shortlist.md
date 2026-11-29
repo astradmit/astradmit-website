@@ -126,6 +126,6 @@ School selection is one of the most important decisions in the MBA application p
 
 The objective is not to apply to the highest number of prestigious schools. It is to identify programs that offer a realistic and meaningful path towards your goals.
 
-At [Astradmit](/contact.html), we believe candidates should begin with clarity rather than a predefined school list. Through personalized mentoring, we help candidates understand their goals, evaluate their options and build a realistic school-selection strategy aligned with their profile, timeline and budget.
+At [Astradmit](/contact.html), we believe candidates should begin with clarity rather than a predefined school list. Through honest, personalized advice, we help candidates understand their goals, evaluate their options and build a realistic school-selection approach aligned with their profile, timeline and budget.
 
 *You don’t need every school on your list. You need the right schools for your next step.*
