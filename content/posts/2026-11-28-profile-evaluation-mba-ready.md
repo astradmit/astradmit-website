@@ -1,4 +1,6 @@
 ---
+Education: mba-masters
+Cluster: profile-evaluation-development
 Title: "Am I MBA-Ready? A Framework to Evaluate Your Profile"
 Date: 2026-11-28
 Summary: Your MBA profile is more than your GMAT/GRE score or employer name. Evaluate academics, impact, leadership and goals before you decide to apply.

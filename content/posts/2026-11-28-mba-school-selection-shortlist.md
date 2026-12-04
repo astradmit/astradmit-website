@@ -1,4 +1,6 @@
 ---
+Education: mba-masters
+Cluster: school-selection-roi-scholarships
 Title: "MBA School Selection: Build a Realistic Shortlist"
 Date: 2026-11-28
 Summary: A realistic MBA shortlist reflects your career goals, geography, profile and budget, not just rankings. Here is how to build one.

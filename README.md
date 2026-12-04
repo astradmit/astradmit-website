@@ -24,8 +24,28 @@ Never edit `main` directly. See the Astradmit Deploy and Update Guide for step-b
 
 Files starting with `_` are templates and are never published. Add `draft: true` to hide a post until it is ready.
 
+## Knowledge Hub classification
+
+Add these front-matter fields to each new article or video:
+
+```yaml
+Education: mba-masters
+Cluster: planning-career-strategy
+```
+
+Use one primary cluster from this list:
+
+- `planning-career-strategy`
+- `profile-evaluation-development`
+- `test-preparation`
+- `school-selection-roi-scholarships`
+- `essays-application-materials`
+- `interviews-admission-outcomes`
+
+The existing `Tags` field remains available for search. Missing cluster metadata triggers a build warning; the post still appears in All articles. Unknown cluster or pathway values stop the build to prevent accidental misclassification. New pathways can be registered in `PATHWAYS` in `scripts/build-resources.mjs` when launched. Run `node scripts/build-resources.mjs` locally to generate the hub, category pages, search page and sitemap. Do not commit generated pages or build-time sitemap/llms.txt changes. The existing CI builds them automatically. Existing article slugs remain unchanged.
+
 ## Short videos carousel
 
-The YouTube Shorts carousel on Home and Resources is built from the channel's public feed. A scheduled run checks the channel every 6 hours and only rebuilds and publishes the site when there is a new Short that the live site does not show yet. If nothing is new, the run ends without changing anything.
+The YouTube Shorts carousel on Home is built from the channel's public feed. A scheduled run checks the channel every 6 hours and only rebuilds and publishes the site when there is a new Short that the live site does not show yet. If nothing is new, the run ends without changing anything.
 
 To refresh the carousel straight away, open **Actions**, choose **Deploy to Firebase Hosting on merge**, and press **Run workflow**. Manual runs and merges to `main` always publish.
