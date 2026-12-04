@@ -4,7 +4,9 @@
 
   Input : content/posts/*.md           (one file per post; files starting with _ are ignored)
   Output: site/resources/<slug>.html   (one page per post)
-          site/resources.html          (page 1 of the list, between the POSTS markers)
+          site/resources.html          (Knowledge Hub, page 1)
+          site/resources/<education>/<cluster>.html (category pages)
+          site/resources/search.html   (noindex search)
           site/resources/page-N.html   (list pages 2, 3, ...)
           site/feed.xml, site/sitemap.xml, site/llms.txt (updated)
 
@@ -19,6 +21,22 @@ const SITE = path.join(ROOT, 'site');
 const POSTS_DIR = path.join(ROOT, 'content', 'posts');
 const OUT_DIR = path.join(SITE, 'resources');
 const PAGE_SIZE = 9;
+// Education pathways are configured here; add a second pathway when it launches.
+const PATHWAYS = {
+  'mba-masters': { title: "MBA / Master's", clusters: {
+    'planning-career-strategy': ['Planning & Career Strategy', 'Clarify career goals, degree choices and application timelines.', 'M3 17l6-6 4 4 8-9 M15 6h6v6'],
+    'profile-evaluation-development': ['Profile Evaluation & Development', 'Assess your readiness, identify gaps and strengthen your candidacy.', 'M4 20V10h4v10 M10 20V6h4v14 M16 20V3h4v17'],
+    'test-preparation': ['GMAT, GRE & Test Preparation', 'Choose the right test and plan your preparation.', 'M4 4h16v16H4z M8 9h8 M8 13h8 M8 17h4'],
+    'school-selection-roi-scholarships': ['School Selection, ROI & Scholarships', 'Choose suitable schools, evaluate return on investment and explore funding.', 'M3 9l9-5 9 5z M5 11v8 M10 11v8 M14 11v8 M19 11v8 M3 21h18'],
+    'essays-application-materials': ['Essays & Application Materials', 'Develop your application narrative, essays, CV and recommendations.', 'M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 16h6'],
+    'interviews-admission-outcomes': ['Interviews & Admission Outcomes', 'Prepare for interviews and navigate admission decisions and next steps.', 'M3 4h18v13H9l-6 4z M8 9h8 M8 13h5']
+  }}
+};
+const DEFAULT_PATHWAY = 'mba-masters';
+const clusterHref = (education, cluster, n = 1) => `/resources/${education}/${cluster}${n === 1 ? '' : '/page-' + n}.html`;
+const searchHref = education => education === DEFAULT_PATHWAY ? '/resources/search.html' : `/resources/${education}/search.html`;
+const allHref = (education, n = 1) => education === DEFAULT_PATHWAY ? (n === 1 ? '/resources.html' : `/resources/page-${n}.html`) : clusterHref(education, 'all', n);
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 const errors = [], warnings = [];
@@ -38,6 +56,8 @@ const absolutize = (html) => html.replace(/\b(href|src)="(?!https?:|\/|#|mailto:
 const GA = block('GA');
 const HEADER = absolutize(block('HEADER')).replace('<a href="/resources.html">', '<a href="/resources.html" aria-current="page">');
 const FOOTER = absolutize(block('FOOTER'));
+// Preserve the original full-width resource sections on the main Knowledge Hub page.
+const RESOURCE_EXTRAS = absolutize(block('RESOURCE-EXTRAS'));
 const ORIGIN = (resourcesSrc.match(/<link rel="canonical" href="(https?:\/\/[^"\/]+)\/resources\.html"/) || [])[1];
 if (!ORIGIN) { console.error('Could not read the website address from site/resources.html (canonical link)'); process.exit(1); }
 const ORG_ID = `${ORIGIN}/#organization`, PERSON_ID = `${ORIGIN}/about.html#priyanka-khandelwal`;
@@ -197,11 +217,17 @@ if (fs.existsSync(POSTS_DIR)) {
     const slug = (meta.slug || f.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '')).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
     if (!slug) { fail(rel, 'Could not make a web address from the file name.'); continue; }
     if (slugs.has(slug)) { fail(rel, `Two posts would use the same web address (${slug}). Rename one file. The other is ${slugs.get(slug)}.`); continue; }
+    if (slug === 'search' || /^page-\d+$/.test(slug)) { fail(rel, `Reserved Knowledge Hub slug: ${slug}`); continue; }
     slugs.set(slug, rel);
+    const education = meta.education || DEFAULT_PATHWAY;
+    const cluster = meta.cluster || '';
+    if (!Object.hasOwn(PATHWAYS, education)) { fail(rel, `Unknown education pathway: ${education}`); continue; }
+    if (cluster && !Object.hasOwn(PATHWAYS[education].clusters, cluster)) { fail(rel, `Unknown knowledge cluster: ${cluster}`); continue; }
+    if (!cluster) warn(rel, 'Missing cluster; post stays visible in All articles. Add cluster metadata to classify it.');
     if (meta.title.length > 62) warn(rel, `Title is ${meta.title.length} characters. Search results usually show about 60, so consider shortening it.`);
     if (meta.summary.length > 160) warn(rel, `Summary is ${meta.summary.length} characters. About 150 to 160 is ideal for search results.`);
     const tags = (meta.tags || '').replace(/^\[|\]$/g, '').split(',').map((t) => t.trim()).filter(Boolean);
-    posts.push({ file: f, rel, slug, type, title: meta.title, date: meta.date, updated: meta.updated && /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) ? meta.updated : meta.date,
+    posts.push({ file: f, rel, slug, type, education, cluster, title: meta.title, date: meta.date, updated: meta.updated && /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) ? meta.updated : meta.date,
       summary: meta.summary, image: meta.image || '', yid, tags, author: meta.author || FOUNDER_NAME, body });
   }
 }
@@ -224,41 +250,76 @@ function card(p) {
   const thumb = p.image ? `<img src="${esc(normPath(p.image))}" alt="" loading="lazy" decoding="async">` : (isVideo ? PLAY : '');
   return `<article class="post-card"><a class="thumb" href="/resources/${p.slug}.html" tabindex="-1" aria-hidden="true">${thumb}</a><div class="pc-body"><div class="meta"><span class="badge${isVideo ? ' video' : ''}">${isVideo ? 'Video' : 'Article'}</span><time datetime="${p.date}">${fmtDate(p.date)}</time></div><h3><a href="/resources/${p.slug}.html">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p><a class="more" href="/resources/${p.slug}.html">${isVideo ? 'Watch now' : 'Read article'}</a></div></article>`;
 }
-const pageCount = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
-const pageHref = (n) => (n === 1 ? '/resources.html' : `/resources/page-${n}.html`);
-function pager(n) {
-  if (pageCount === 1) return '';
+const indexableListings = [];
+const hero = (crumbs, h1, lead) => `<section class="page-hero"><div class="container"><p class="crumbs">${crumbs}</p><h1>${h1}</h1>${lead}</div></section>`;
+const CTA = `<section class="cta-band"><div class="container reveal"><h2>Want help turning this into a plan?</h2><p>Book a free 15-minute Consultation and we will look at your profile, goals and timeline together.</p><a class="btn btn-gold" href="${BOOK}"${BOOK_ATTR}>Book a free 15-minute Consultation</a></div></section>`;
+const hubIcon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+function sidebar(education, cluster, search = false) {
+  const links = Object.entries(PATHWAYS[education].clusters).map(([id, [title, , icon]]) => `<a href="${clusterHref(education,id)}"${!search && cluster === id ? ' aria-current="page"' : ''}>${hubIcon(icon)}<span>${esc(title)}</span></a>`).join('');
+  const all = `<a href="${allHref(education)}"${!search && !cluster ? ' aria-current="page"' : ''}>${hubIcon('M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z')}<span>All articles</span></a>`;
+  return `<aside class="hub-sidebar"><h2>Browse resources</h2><nav aria-label="Knowledge clusters" class="hub-clusters">${all}${links}</nav></aside>`;
+}
+function pager(n, total, href) {
+  if (total <= 1) return '';
   const parts = [];
-  if (n > 1) parts.push(`<a href="${pageHref(n - 1)}" rel="prev">Newer</a>`);
-  for (let k = 1; k <= pageCount; k++) parts.push(k === n ? `<span aria-current="page">${k}</span>` : `<a href="${pageHref(k)}">${k}</a>`);
-  if (n < pageCount) parts.push(`<a href="${pageHref(n + 1)}" rel="next">Older</a>`);
+  if (n > 1) parts.push(`<a href="${href(n - 1)}" rel="prev">Newer</a>`);
+  for (let k = 1; k <= total; k++) {
+    if (k !== 1 && k !== total && Math.abs(k-n)>2) { if (k===2 || k===total-1) parts.push('<span aria-hidden="true">…</span>'); continue; }
+    parts.push(k === n ? `<span aria-current="page">${k}</span>` : `<a href="${href(k)}">${k}</a>`);
+  }
+  if (n < total) parts.push(`<a href="${href(n + 1)}" rel="next">Older</a>`);
   return `<nav class="pager" aria-label="Resources pages">${parts.join('')}</nav>`;
 }
-function listing(n) {
-  const slice = posts.slice((n - 1) * PAGE_SIZE, n * PAGE_SIZE);
-  return `<div class="post-grid">${slice.map(card).join('\n')}</div>\n${pager(n)}\n<p class="meta" style="margin-top:22px;justify-content:center"><a href="/feed.xml">Subscribe with RSS</a></p>`;
+function hubBody(education, cluster, heading, description, listing, search = false) {
+  const pathway = PATHWAYS[education];
+  const links = Object.entries(PATHWAYS).map(([id, p]) => `<a href="${allHref(id)}"${id===education?' aria-current="page"':''}>${esc(p.title)}</a>`).join('');
+  const options = `<option value="">All articles</option>` + Object.entries(pathway.clusters).map(([id,[title]])=>`<option value="${id}"${id===cluster?' selected':''}>${esc(title)}</option>`).join('');
+  return hero('<a href="/index.html">Home</a> / <a href="/resources.html">Resources</a>' + (cluster ? ' / '+esc(heading) : ''), 'Astradmit Knowledge Hub', '<p class="lead">Practical, honest guidance at every stage of your admissions journey.</p>') +
+    `<section class="hub-section"><div class="container"><p class="kicker">Explore by topic</p>${Object.keys(PATHWAYS).length>1?`<nav class="hub-pathways" aria-label="Education pathways">${links}</nav>`:''}<h2>${esc(pathway.title)}</h2><p class="hub-intro">Find the guidance you need, wherever you are in your journey.</p><div class="hub-layout">${sidebar(education,cluster,search)}<div class="hub-results"><form class="hub-search" action="${searchHref(education)}" method="get" role="search"><label class="sr-only" for="hub-query">Search guides and articles</label><input type="search" name="q" id="hub-query" placeholder="Search guides and articles…" required><input type="hidden" name="education" value="${education}"><button class="btn btn-gold" type="submit">Search</button></form><div class="hub-mobile"><label for="hub-category">Browse by topic</label><select id="hub-category" data-education="${education}" data-all="${allHref(education)}">${options}</select></div><h2 class="hub-heading">${esc(heading)}</h2><p class="hub-intro">${esc(description)}</p>${listing}</div></div></div></section><script src="/assets/js/knowledge-hub.js" defer></script>`;
 }
-
-// list page 1 (inside resources.html) and pages 2..N
-if (posts.length) {
-  const re = /<!--POSTS:START-->[\s\S]*?<!--POSTS:END-->/;
-  fs.writeFileSync(resourcesPath, resourcesSrc.replace(re, () => `<!--POSTS:START-->\n${listing(1)}\n<!--POSTS:END-->`));
+function breadcrumbs(canonical, title, education, cluster) {
+  const list = [{name:'Home',item:ORIGIN+'/'},{name:'Knowledge Hub',item:ORIGIN+'/resources.html'}];
+  if (canonical !== ORIGIN+'/resources.html') {
+    if (cluster && canonical !== ORIGIN+clusterHref(education,cluster)) list.push({name:PATHWAYS[education].clusters[cluster][0],item:ORIGIN+clusterHref(education,cluster)});
+    list.push({name:title,item:canonical});
+  }
+  return {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:list.map((x,i)=>({'@type':'ListItem',position:i+1,...x}))};
 }
-const CTA = `<section class="cta-band"><div class="container reveal"><h2>Want help turning this into a plan?</h2><p>Book a free 15-minute Consultation and we will look at your profile, goals and timeline together.</p><a class="btn btn-gold" href="${BOOK}"${BOOK_ATTR}>Book a free 15-minute Consultation</a></div></section>`;
-const hero = (crumbs, h1, lead) => `<section class="page-hero"><div class="container"><p class="crumbs">${crumbs}</p><h1>${h1}</h1>${lead}</div></section>`;
-for (let n = 2; n <= pageCount; n++) {
-  const body = hero('<a href="/index.html">Home</a> / <a href="/resources.html">Resources</a> / Page ' + n, `Articles and videos, page ${n}`, '<p class="lead">Practical, honest guidance for MBA and Master\'s applicants.</p>')
-    + `<section><div class="container">${listing(n)}</div></section>` + CTA;
-  fs.writeFileSync(path.join(OUT_DIR, `page-${n}.html`), shell({ title: `Resources, Page ${n} | Astradmit`, desc: `Articles and videos for MBA and Master's applicants from Astradmit, page ${n}.`, canonical: `${ORIGIN}/resources/page-${n}.html`, body }));
+function writePage(href, html) { const dest=path.join(SITE,href); fs.mkdirSync(path.dirname(dest),{recursive:true}); fs.writeFileSync(dest,html); }
+let listCount = 0;
+for (const [education, pathway] of Object.entries(PATHWAYS)) {
+  for (const cluster of ['', ...Object.keys(pathway.clusters)]) {
+    const matches=posts.filter(p=>p.education===education && (!cluster || p.cluster===cluster));
+    const [heading, description] = cluster ? pathway.clusters[cluster] : ['All articles', `Explore ${pathway.title} admissions guides on career planning, profile evaluation, tests, school selection, applications and interviews.`];
+    const total=Math.max(1, Math.ceil(matches.length/PAGE_SIZE));
+    const href=n=>cluster?clusterHref(education,cluster,n):allHref(education,n);
+    for(let n=1;n<=total;n++) {
+      const slice=matches.slice((n-1)*PAGE_SIZE,n*PAGE_SIZE);
+      const canonical=ORIGIN+href(n);
+      const title=(cluster ? heading : (n===1 && education===DEFAULT_PATHWAY?'Knowledge Hub – MBA & Master’s Guides':pathway.title+' Resources'))+(n>1?' – Page '+n:'');
+      const listing=(slice.length?`<div class="post-grid">${slice.map(card).join('')}</div>`:'<div class="empty">New guides are being prepared for this topic. <a href="'+allHref(education)+'">Browse all articles</a>.</div>')+pager(n,total,href);
+      const schema=[{'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORG_ID},mainEntity:{'@type':'ItemList',itemListElement:slice.map((p,i)=>({'@type':'ListItem',position:(n-1)*PAGE_SIZE+i+1,url:url(p),name:p.title}))}},breadcrumbs(canonical,title,education,cluster)];
+      writePage(href(n),shell({title:title+' | Astradmit',desc:description+(href(n)==='/resources.html'?' Also explore short videos, a free application tracker and official test information.':n>1?' Page '+n+'.':''),canonical,robots:matches.length || !cluster?'index, follow, max-image-preview:large':'noindex, follow',schema,body:hubBody(education,cluster,heading+(n>1?' – Page '+n:''),description,listing)+(href(n)==='/resources.html' ? RESOURCE_EXTRAS : '')}));
+      if (matches.length && href(n)!=='/resources.html') indexableListings.push({href:href(n),updated:matches.map(p=>p.updated).sort().at(-1)});
+      listCount++;
+    }
+  }
+}
+// Search is a separate noindex page; its static cards remain useful without JS.
+// Each pathway has its own search page and static article cards.
+for (const education of Object.keys(PATHWAYS)) {
+const searchListing = `<p id="hub-search-status" role="status" aria-live="polite"></p><div class="post-grid" id="hub-search-results">${posts.filter(p=>p.education===education).map(p=>`<div class="hub-search-card" data-education="${esc(p.education)}" data-search="${esc([p.title,p.summary,...p.tags,p.cluster ? PATHWAYS[p.education].clusters[p.cluster][0] : ''].join(' '))}">${card(p)}</div>`).join('')}</div><nav class="pager" id="hub-search-pager" aria-label="Search results pages"></nav><noscript><p>JavaScript is required to filter search results. Browse the categories to find relevant guides.</p></noscript>`;
+writePage(searchHref(education),shell({title:'Search the Knowledge Hub | Astradmit',desc:'Search Astradmit admissions guides.',canonical:ORIGIN+searchHref(education),robots:'noindex, follow',body:hubBody(education,'','Search results','Search by article title, description or topic.',searchListing,true)}));
 }
 
 // post pages
 posts.forEach((p, idx) => {
   const newer = posts[idx - 1], older = posts[idx + 1];
+  const related = posts.filter(x => x.slug !== p.slug && x.education === p.education && p.cluster && x.cluster === p.cluster).slice(0,3);
   const words = p.body.split(/\s+/).filter(Boolean).length, mins = Math.max(1, Math.round(words / 200));
   const bodyHtml = markdown(p.body, p.title);
   const isVideo = p.type === 'video';
-  const crumbs = `<a href="/index.html">Home</a> / <a href="/resources.html">Resources</a> / ${esc(p.title)}`;
+  const crumbs = `<a href="/index.html">Home</a> / <a href="/resources.html">Resources</a> / ${p.cluster ? `<a href="${clusterHref(p.education,p.cluster)}">${esc(PATHWAYS[p.education].clusters[p.cluster][0])}</a> / ` : ''}${esc(p.title)}`;
   const metaLine = `<p class="meta" style="color:#B8C4DD"><span class="badge${isVideo ? ' video' : ''}">${isVideo ? 'Video' : 'Article'}</span><time datetime="${p.date}">${fmtDate(p.date)}</time><span>By ${esc(p.author)}</span>${isVideo ? '' : `<span>${mins} min read</span>`}</p>`;
   const nav = (newer || older) ? `<nav class="post-nav" aria-label="More posts">${older ? `<a href="/resources/${older.slug}.html" rel="prev"><small>Older</small>${esc(older.title)}</a>` : '<span></span>'}${newer ? `<a href="/resources/${newer.slug}.html" rel="next"><small>Newer</small>${esc(newer.title)}</a>` : '<span></span>'}</nav>` : '';
   const body = hero(crumbs, esc(p.title), metaLine)
@@ -270,6 +331,8 @@ ${bodyHtml}
 </div>
 ${p.tags.length ? `<p class="meta" style="margin-top:2em">Topics: ${p.tags.map(esc).join(', ')}</p>` : ''}
 <p class="quick" style="margin-top:2em">Written by <a href="/about.html#founder">${esc(p.author)}</a>, founder of Astradmit, who has spent over a decade helping MBA and Master's applicants. Astradmit offers independent advice and process guidance and does not guarantee admissions or scholarships.</p>
+${p.cluster ? `<p><a class="btn btn-outline" href="${clusterHref(p.education,p.cluster)}">Explore more: ${esc(PATHWAYS[p.education].clusters[p.cluster][0])}</a></p>` : ''}
+${related.length ? `<section class="hub-related"><h2>Related articles</h2><ul>${related.map(x=>`<li><a href="/resources/${x.slug}.html">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
 ${nav}
 </article></div></section>` + CTA;
   const author = { '@type': 'Person', '@id': PERSON_ID, name: p.author, url: `${ORIGIN}/about.html` };
@@ -280,7 +343,7 @@ ${nav}
   if (isVideo) schema.push({ '@context': 'https://schema.org', '@type': 'VideoObject', name: p.title, description: p.summary, thumbnailUrl: [imgAbs(p)], uploadDate: `${p.date}T09:00:00+05:30`,
     embedUrl: `https://www.youtube.com/embed/${p.yid}`, url: url(p), publisher, author });
   schema.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: 'Resources', item: `${ORIGIN}/resources.html` }, { '@type': 'ListItem', position: 3, name: p.title, item: url(p) }] });
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: 'Resources', item: `${ORIGIN}/resources.html` }, ...(p.cluster ? [{ '@type': 'ListItem', position: 3, name: PATHWAYS[p.education].clusters[p.cluster][0], item: ORIGIN+clusterHref(p.education,p.cluster) }] : []), { '@type': 'ListItem', position: p.cluster ? 4 : 3, name: p.title, item: url(p) }] });
   const extra = `<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}"><meta property="article:author" content="${esc(p.author)}">`;
   fs.writeFileSync(path.join(OUT_DIR, `${p.slug}.html`), shell({ title: `${p.title} | Astradmit`, desc: p.summary, canonical: url(p), ogType: 'article', ogImage: imgAbs(p), schema, body, extraMeta: extra }));
 });
@@ -298,14 +361,14 @@ ${feedItems}
 const smPath = path.join(SITE, 'sitemap.xml');
 if (fs.existsSync(smPath)) {
   let sm = read(smPath).replace(/\s*<url><loc>[^<]*\/resources\/[^<]*<\/loc>[^]*?<\/url>/g, '');
-  const latest = posts.length ? posts[0].date : null;
+  const latest = posts.length ? posts.map(p=>p.updated).sort().at(-1) : null;
   if (latest) sm = sm.replace(/(<loc>[^<]*\/resources\.html<\/loc><lastmod>)[^<]*/, `$1${latest}`);
-  const add = [...posts.map((p) => `  <url><loc>${url(p)}</loc><lastmod>${p.updated}</lastmod></url>`), ...Array.from({ length: Math.max(0, pageCount - 1) }, (_, k) => `  <url><loc>${ORIGIN}/resources/page-${k + 2}.html</loc>${latest ? `<lastmod>${latest}</lastmod>` : ''}</url>`)].join('\n');
+  const add = [...posts.map((p) => `  <url><loc>${url(p)}</loc><lastmod>${p.updated}</lastmod></url>`), ...indexableListings.map(x=>`  <url><loc>${ORIGIN}${x.href}</loc><lastmod>${x.updated}</lastmod></url>`)].join('\n');
   fs.writeFileSync(smPath, sm.replace('</urlset>', `${add ? add + '\n' : ''}</urlset>`));
 }
 const llmsPath = path.join(SITE, 'llms.txt');
 if (fs.existsSync(llmsPath) && posts.length) {
-  const base = read(llmsPath).replace(/\n## Articles and videos[\s\S]*$/, '\n');
-  fs.writeFileSync(llmsPath, `${base.trimEnd()}\n\n## Articles and videos\n${posts.slice(0, 50).map((p) => `- [${p.title}](${url(p)}): ${p.summary}`).join('\n')}\n`);
+  const base = read(llmsPath).replace(/\n## (?:Knowledge clusters|Articles and videos)[\s\S]*$/, '\n');
+  fs.writeFileSync(llmsPath, `${base.trimEnd()}\n\n## Knowledge clusters\n${indexableListings.filter(x=>!x.href.includes('/page-') && !/\/page-\d+\.html$/.test(x.href)).map(x=>{const parts=x.href.split('/');const id=parts.at(-1).replace('.html','');return PATHWAYS[parts[2]]?.clusters[id] ? `- [${PATHWAYS[parts[2]].clusters[id][0]}](${ORIGIN}${x.href}): ${PATHWAYS[parts[2]].clusters[id][1]}` : '';}).filter(Boolean).join('\n')}\n\n## Articles and videos\n${posts.slice(0, 50).map((p) => `- [${p.title}](${url(p)}): ${p.summary}`).join('\n')}\n`);
 }
-console.log(`Resources built: ${posts.length} post(s), ${pageCount} list page(s).`);
+console.log(`Resources built: ${posts.length} post(s), ${listCount} list page(s).`);

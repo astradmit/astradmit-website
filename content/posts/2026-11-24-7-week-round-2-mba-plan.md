@@ -1,4 +1,6 @@
 ---
+Education: mba-masters
+Cluster: planning-career-strategy
 Title: "Round 2 MBA: A Realistic 7-Week Application Plan"
 Date: 2026-11-24
 Summary: A realistic week-by-week plan to build a competitive Round 2 MBA application in seven weeks, and how to tell whether seven weeks is enough for you.

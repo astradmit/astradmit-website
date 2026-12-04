@@ -1,4 +1,6 @@
 ---
+Education: mba-masters
+Cluster: planning-career-strategy
 Title: "MBA Admissions Consulting: Do You Need a Consultant?"
 Date: 2026-11-30
 Summary: You may not need a comprehensive MBA consulting package. Identify where you need guidance, then choose support that fits your timeline and budget.
