@@ -56,6 +56,8 @@ const absolutize = (html) => html.replace(/\b(href|src)="(?!https?:|\/|#|mailto:
 const GA = block('GA');
 const HEADER = absolutize(block('HEADER')).replace('<a href="/resources.html">', '<a href="/resources.html" aria-current="page">');
 const FOOTER = absolutize(block('FOOTER'));
+// Preserve the original full-width resource sections on the main Knowledge Hub page.
+const RESOURCE_EXTRAS = absolutize(block('RESOURCE-EXTRAS'));
 const ORIGIN = (resourcesSrc.match(/<link rel="canonical" href="(https?:\/\/[^"\/]+)\/resources\.html"/) || [])[1];
 if (!ORIGIN) { console.error('Could not read the website address from site/resources.html (canonical link)'); process.exit(1); }
 const ORG_ID = `${ORIGIN}/#organization`, PERSON_ID = `${ORIGIN}/about.html#priyanka-khandelwal`;
@@ -255,7 +257,7 @@ const hubIcon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" 
 function sidebar(education, cluster, search = false) {
   const links = Object.entries(PATHWAYS[education].clusters).map(([id, [title, , icon]]) => `<a href="${clusterHref(education,id)}"${!search && cluster === id ? ' aria-current="page"' : ''}>${hubIcon(icon)}<span>${esc(title)}</span></a>`).join('');
   const all = `<a href="${allHref(education)}"${!search && !cluster ? ' aria-current="page"' : ''}>${hubIcon('M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z')}<span>All articles</span></a>`;
-  return `<aside class="hub-sidebar"><h2>Browse resources</h2><nav aria-label="Knowledge clusters" class="hub-clusters">${all}${links}</nav><details class="hub-tools"><summary>Additional resources</summary><a href="https://www.youtube.com/channel/UC2kbaCmQCtwkBG3R37TDoyw" target="_blank" rel="noopener">Short videos on YouTube</a><a href="/assets/downloads/Astradmit_MBA-Masters_Application-Tracker.xlsx" download>Free application tracker</a><a href="https://www.mba.com" target="_blank" rel="noopener">Official GMAT information</a><a href="https://www.ets.org/gre" target="_blank" rel="noopener">Official GRE information</a><a href="/feed.xml">Subscribe with RSS</a></details></aside>`;
+  return `<aside class="hub-sidebar"><h2>Browse resources</h2><nav aria-label="Knowledge clusters" class="hub-clusters">${all}${links}</nav></aside>`;
 }
 function pager(n, total, href) {
   if (total <= 1) return '';
@@ -297,7 +299,7 @@ for (const [education, pathway] of Object.entries(PATHWAYS)) {
       const title=(cluster ? heading : (n===1 && education===DEFAULT_PATHWAY?'Knowledge Hub – MBA & Master’s Guides':pathway.title+' Resources'))+(n>1?' – Page '+n:'');
       const listing=(slice.length?`<div class="post-grid">${slice.map(card).join('')}</div>`:'<div class="empty">New guides are being prepared for this topic. <a href="'+allHref(education)+'">Browse all articles</a>.</div>')+pager(n,total,href);
       const schema=[{'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORG_ID},mainEntity:{'@type':'ItemList',itemListElement:slice.map((p,i)=>({'@type':'ListItem',position:(n-1)*PAGE_SIZE+i+1,url:url(p),name:p.title}))}},breadcrumbs(canonical,title,education,cluster)];
-      writePage(href(n),shell({title:title+' | Astradmit',desc:description+(n>1?' Page '+n+'.':''),canonical,robots:matches.length || !cluster?'index, follow, max-image-preview:large':'noindex, follow',schema,body:hubBody(education,cluster,heading+(n>1?' – Page '+n:''),description,listing)}));
+      writePage(href(n),shell({title:title+' | Astradmit',desc:description+(href(n)==='/resources.html'?' Also explore short videos, a free application tracker and official test information.':n>1?' Page '+n+'.':''),canonical,robots:matches.length || !cluster?'index, follow, max-image-preview:large':'noindex, follow',schema,body:hubBody(education,cluster,heading+(n>1?' – Page '+n:''),description,listing)+(href(n)==='/resources.html' ? RESOURCE_EXTRAS : '')}));
       if (matches.length && href(n)!=='/resources.html') indexableListings.push({href:href(n),updated:matches.map(p=>p.updated).sort().at(-1)});
       listCount++;
     }
