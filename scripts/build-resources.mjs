@@ -330,7 +330,6 @@ ${isVideo ? videoFrame(p.yid, p.title, p.image) : (p.image ? `<img src="${esc(no
 ${bodyHtml}
 </div>
 ${p.tags.length ? `<p class="meta" style="margin-top:2em">Topics: ${p.tags.map(esc).join(', ')}</p>` : ''}
-<p class="quick" style="margin-top:2em">Written by <a href="/about.html#founder">${esc(p.author)}</a>, founder of Astradmit, who has spent over a decade helping MBA and Master's applicants. Astradmit offers independent advice and process guidance and does not guarantee admissions or scholarships.</p>
 ${p.cluster ? `<p><a class="btn btn-outline" href="${clusterHref(p.education,p.cluster)}">Explore more: ${esc(PATHWAYS[p.education].clusters[p.cluster][0])}</a></p>` : ''}
 ${related.length ? `<section class="hub-related"><h2>Related articles</h2><ul>${related.map(x=>`<li><a href="/resources/${x.slug}.html">${esc(x.title)}</a></li>`).join('')}</ul></section>` : ''}
 ${nav}
@@ -369,6 +368,6 @@ if (fs.existsSync(smPath)) {
 const llmsPath = path.join(SITE, 'llms.txt');
 if (fs.existsSync(llmsPath) && posts.length) {
   const base = read(llmsPath).replace(/\n## (?:Knowledge clusters|Articles and videos)[\s\S]*$/, '\n');
-  fs.writeFileSync(llmsPath, `${base.trimEnd()}\n\n## Knowledge clusters\n${indexableListings.filter(x=>!x.href.includes('/page-') && !/\/page-\d+\.html$/.test(x.href)).map(x=>{const parts=x.href.split('/');const id=parts.at(-1).replace('.html','');return PATHWAYS[parts[2]]?.clusters[id] ? `- [${PATHWAYS[parts[2]].clusters[id][0]}](${ORIGIN}${x.href}): ${PATHWAYS[parts[2]].clusters[id][1]}` : '';}).filter(Boolean).join('\n')}\n\n## Articles and videos\n${posts.slice(0, 50).map((p) => `- [${p.title}](${url(p)}): ${p.summary}`).join('\n')}\n`);
+  fs.writeFileSync(llmsPath, `${base.trimEnd()}\n\n## Knowledge clusters\n${indexableListings.filter(x=>!x.href.includes('/page-') && !/\/page-\d+\.html$/.test(x.href)).map(x=>{const parts=x.href.split('/');const id=parts.at(-1).replace('.html','');return PATHWAYS[parts[2]]?.clusters[id] ? `- [${PATHWAYS[parts[2]].clusters[id][0]}](${ORIGIN}${x.href}): ${PATHWAYS[parts[2]].clusters[id][1]}` : '';}).filter(Boolean).join('\n')}\n\n## Articles and videos\n${posts.map((p) => `- [${p.title}](${url(p)}): ${p.summary}`).join('\n')}\n`);
 }
 console.log(`Resources built: ${posts.length} post(s), ${listCount} list page(s).`);
