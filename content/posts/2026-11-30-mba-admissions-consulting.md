@@ -105,7 +105,7 @@ You may discover that a comprehensive engagement is appropriate, or that a few f
 
 ## How Astradmit approaches admissions support
 
-At [Astradmit](/), we started with a simple observation: candidates have access to more admissions information and consulting options than ever before, yet many still struggle to understand what they actually need.
+At [Astradmit](/about.html#who-we-are), we started with a simple observation: candidates have access to more admissions information and consulting options than ever before, yet many still struggle to understand what they actually need.
 
 We support candidates throughout their admissions journey, from early planning and profile development to applications, interviews and final decisions.
 
@@ -115,7 +115,7 @@ As your needs evolve, the expertise you require may change too. When specialized
 
 We do not assume one person or firm is right for every candidate, nor do we push predefined packages. We also do not write or edit essays or recommendation letters, or guarantee admissions, scholarships or test scores.
 
-Your application remains yours. Our role is to help you make informed decisions, access relevant expertise and navigate the process with greater clarity.
+Your application remains yours. Our role is to help you make informed decisions, access relevant expertise and navigate the process with greater clarity. [See how Astradmit helps](/how-we-help.html#specialist-support).
 
 ## Final thoughts
 
