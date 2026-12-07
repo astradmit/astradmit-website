@@ -1,6 +1,16 @@
 # Astradmit
 
-> Astradmit is an independent admissions advisory partner for MBA and Master's candidates. Founded by Priyanka Khandelwal, who has spent over a decade helping applicants understand where they stand, choose the right programs and build stronger applications. Astradmit helps candidates understand their profile, prioritise, plan and make informed decisions across the whole journey, and helps them find providers for test preparation, essays and interviews when these add value. Astradmit does not write application essays or guarantee admission outcomes.
+Astradmit is an independent admissions advisory partner for MBA and Master's candidates.
+
+Founded by Priyanka Khandelwal, who brings over a decade of experience in the boutique admissions consulting industry, Astradmit helps candidates understand their profiles, identify their priorities, develop personalised admissions strategies and make informed decisions throughout their higher education journey.
+
+Astradmit provides continuity from initial exploration and preparation to school selection, applications, interviews and final admission decisions.
+
+Where specialist support adds value, Astradmit collaborates with experienced industry professionals to help candidates access appropriate expertise based on their goals, requirements, timeline and budget.
+
+Specialist services are delivered by the respective providers. Candidates retain ownership of their applications and decisions, and are not required to engage any recommended provider.
+
+Astradmit does not guarantee admission, scholarship, test score or employment outcomes.
 
 ## Key pages
 - [Home](https://www.astradmit.com/): Overview of Astradmit and how it helps MBA and Master's applicants.
@@ -13,7 +23,7 @@
 - [Service scope and disclaimer](https://www.astradmit.com/terms.html)
 
 ## Facts
-- Founder: Priyanka Khandelwal
+- Founder: Priyanka Khandelwal, with over a decade of experience in the boutique admissions consulting industry
 - Focus: MBA and Master's admissions advisory (profile evaluation, roadmap, test planning and progress oversight, school selection advice, decision support)
 - Specialist support is delivered by providers, not by Astradmit: GMAT / GRE prep, in-depth school-specific strategy, essay support and interview preparation
 - First call: free, 15 minutes
