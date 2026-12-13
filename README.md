@@ -49,3 +49,9 @@ The existing `Tags` field remains available for search. Missing cluster metadata
 The YouTube Shorts carousel on Home is built from the channel's public feed. A scheduled run checks the channel every 6 hours and only rebuilds and publishes the site when there is a new Short that the live site does not show yet. If nothing is new, the run ends without changing anything.
 
 To refresh the carousel straight away, open **Actions**, choose **Deploy to Firebase Hosting on merge**, and press **Run workflow**. Manual runs and merges to `main` always publish.
+
+### Master's programme guides
+
+The existing `node scripts/build-resources.mjs` command also builds the Master's Programme Explorer and all guide pages under `site/resources/masters/`. No additional package or deployment workflow is needed. Guide source files live in `content/posts/` with `layout: masters-guide` in the front matter; their HTML body retains the approved guide layout, comparison tables, source links and descriptive anchors. These guide posts are listed separately from the six existing admissions categories, but are included in the sitemap, RSS feed and `llms.txt`.
+
+The Explorer, all-guides directory, Resources entry section and jump navigation are editable HTML fragments in `content/masters/`. When changing a degree or adding a guide, update the corresponding directory links and counts (including the homepage banner) and retain working anchors. Do not edit or commit generated `site/resources/` pages. `site/assets/css/masters.css` and `site/assets/js/masters.js` are used for the Master's pages only. Existing admissions lists and search use six cards per page.

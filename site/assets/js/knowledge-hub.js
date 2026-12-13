@@ -18,7 +18,7 @@
   const matches = cards.filter(card => card.dataset.education === education && terms.every(term => normalize(card.dataset.search).includes(term)));
   const status = document.getElementById('hub-search-status');
   const pager = document.getElementById('hub-search-pager');
-  const size = 9;
+  const size = 6;
   const total = Math.max(1, Math.ceil(matches.length / size));
   function show(page) {
     const visible = new Set(matches.slice((page - 1) * size, page * size));
