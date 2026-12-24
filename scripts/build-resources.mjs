@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createMastersCatalogue } from './masters-catalogue.mjs';
 
 const ROOT = process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
@@ -232,10 +233,11 @@ if (fs.existsSync(POSTS_DIR)) {
     if (!Object.hasOwn(PATHWAYS, education)) { fail(rel, `Unknown education pathway: ${education}`); continue; }
     if (cluster && !Object.hasOwn(PATHWAYS[education].clusters, cluster)) { fail(rel, `Unknown knowledge cluster: ${cluster}`); continue; }
     if (!cluster) warn(rel, 'Missing cluster; post stays visible in All articles. Add cluster metadata to classify it.');
-    if (meta.title.length > 62) warn(rel, `Title is ${meta.title.length} characters. Search results usually show about 60, so consider shortening it.`);
+    const seoTitle = meta.seo_title || meta.title;
+    if (seoTitle.length > 62) warn(rel, `SEO title is ${seoTitle.length} characters. Search results usually show about 60, so consider shortening it.`);
     if (meta.summary.length > 160) warn(rel, `Summary is ${meta.summary.length} characters. About 150 to 160 is ideal for search results.`);
     const tags = (meta.tags || '').replace(/^\[|\]$/g, '').split(',').map((t) => t.trim()).filter(Boolean);
-    posts.push({ file: f, rel, slug, type, education, cluster, title: meta.title, date: meta.date, updated: meta.updated && /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) ? meta.updated : meta.date,
+    posts.push({ file: f, rel, slug, type, education, cluster, title: meta.title, seoTitle, date: meta.date, updated: meta.updated && /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) ? meta.updated : meta.date,
       summary: meta.summary, image: meta.image || '', yid, tags, author: meta.author || FOUNDER_NAME, body });
   }
 }
@@ -246,6 +248,14 @@ if (errors.length) {
 }
 for (const w of warnings) console.log(`::warning file=${w.file}::${w.msg}`);
 posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.file < b.file ? 1 : -1));
+// Derive the catalogue from published guide bodies and the academic-domain map.
+// Validate the complete catalogue and homepage markers before regenerating any pages.
+const catalogue = createMastersCatalogue(JSON.parse(read(path.join(MASTERS_DIR, 'catalogue.json'))), mastersPosts);
+const homePath = path.join(SITE, 'index.html');
+const updatedHome = catalogue.homepage(read(homePath));
+const masterTemplate = file => catalogue.render(read(path.join(MASTERS_DIR, file)));
+fs.writeFileSync(homePath, updatedHome);
+
 
 // ------------------------------------------------------------------ pages
 fs.rmSync(OUT_DIR, { recursive: true, force: true });
@@ -311,7 +321,7 @@ for (const [education, pathway] of Object.entries(PATHWAYS)) {
       const title=(cluster ? heading : (n===1 && education===DEFAULT_PATHWAY?'Knowledge Hub – MBA & Master’s Guides':pathway.title+' Resources'))+(n>1?' – Page '+n:'');
       const listing=(slice.length?`<div class="post-grid">${slice.map(card).join('')}</div>`:'<div class="empty">New guides are being prepared for this topic. <a href="'+allHref(education)+'">Browse all articles</a>.</div>')+pager(n,total,href);
       const schema=[{'@context':'https://schema.org','@type':'CollectionPage',name:title,description,url:canonical,isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORG_ID},mainEntity:{'@type':'ItemList',itemListElement:slice.map((p,i)=>({'@type':'ListItem',position:(n-1)*PAGE_SIZE+i+1,url:url(p),name:p.title}))}},breadcrumbs(canonical,title,education,cluster)];
-      writePage(href(n),shell({title:title+' | Astradmit',desc:description+(href(n)==='/resources.html'?' Also explore short videos, a free application tracker and official test information.':n>1?' Page '+n+'.':''),canonical,robots:matches.length || !cluster?'index, follow, max-image-preview:large':'noindex, follow',schema,body:hubBody(education,cluster,heading+(n>1?' – Page '+n:''),description,listing,false,href(n)==='/resources.html')+(href(n)==='/resources.html' ? read(path.join(MASTERS_DIR, 'resources-section.html'))+RESOURCE_EXTRAS : '')}));
+      writePage(href(n),shell({title:title+' | Astradmit',desc:description+(href(n)==='/resources.html'?' Also explore short videos, a free application tracker and official test information.':n>1?' Page '+n+'.':''),canonical,robots:matches.length || !cluster?'index, follow, max-image-preview:large':'noindex, follow',schema,body:hubBody(education,cluster,heading+(n>1?' – Page '+n:''),description,listing,false,href(n)==='/resources.html')+(href(n)==='/resources.html' ? masterTemplate('resources-section.html')+RESOURCE_EXTRAS : '')}));
       if (matches.length && href(n)!=='/resources.html') indexableListings.push({href:href(n),updated:matches.map(p=>p.updated).sort().at(-1)});
       listCount++;
     }
@@ -356,7 +366,7 @@ ${nav}
   schema.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: `${ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: 'Resources', item: `${ORIGIN}/resources.html` }, ...(p.cluster ? [{ '@type': 'ListItem', position: 3, name: PATHWAYS[p.education].clusters[p.cluster][0], item: ORIGIN+clusterHref(p.education,p.cluster) }] : []), { '@type': 'ListItem', position: p.cluster ? 4 : 3, name: p.title, item: url(p) }] });
   const extra = `<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}"><meta property="article:author" content="${esc(p.author)}">`;
-  fs.writeFileSync(path.join(OUT_DIR, `${p.slug}.html`), shell({ title: `${p.title} | Astradmit`, desc: p.summary, canonical: url(p), ogType: 'article', ogImage: imgAbs(p), schema, body, extraMeta: extra }));
+  fs.writeFileSync(path.join(OUT_DIR, `${p.slug}.html`), shell({ title: `${p.seoTitle} | Astradmit`, desc: p.summary, canonical: url(p), ogType: 'article', ogImage: imgAbs(p), schema, body, extraMeta: extra }));
 });
 
 // ------------------------------------------------------------------ Master's programme guides (approved content in content/posts)
@@ -376,14 +386,14 @@ if (mastersPosts.length) {
   ]) {
     const canonical=ORIGIN+href;
     const schema=[{'@context':'https://schema.org','@type':'CollectionPage',name:title,description:desc,url:canonical,isPartOf:{'@id':ORIGIN+'/#website'},publisher:{'@id':ORG_ID},mainEntity:{'@type':'ItemList',itemListElement:mastersPosts.map((p,i)=>({'@type':'ListItem',position:i+1,url:guideURL(p),name:p.title}))}},masterCrumbs(canonical,title)];
-    writePage(href,shell({title:title+' | Astradmit',desc,canonical,schema,masters:true,authorName:'Astradmit',body:read(path.join(MASTERS_DIR,file))}));
+    writePage(href,shell({title:title+' | Astradmit',desc,canonical,schema,masters:true,authorName:'Astradmit',body:masterTemplate(file)}));
     masterListings.push({href,updated:masterLatest});
   }
   for (const p of mastersPosts) {
     const canonical=guideURL(p);
     const publisher={'@type':'Organization','@id':ORG_ID,name:'Astradmit',logo:{'@type':'ImageObject',url:ORIGIN+'/assets/img/logo.svg'}};
     const schema=[{'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.summary,image:[imgAbs(p)],datePublished:p.date,dateModified:p.updated,author:{'@type':'Organization','@id':ORG_ID,name:'Astradmit'},publisher,mainEntityOfPage:{'@type':'WebPage','@id':canonical},inLanguage:'en'},masterCrumbs(canonical,p.title)];
-    writePage(masterHref(p),shell({title:p.title+' | Astradmit',desc:p.summary,canonical,ogType:'article',ogImage:imgAbs(p),schema,masters:true,authorName:'Astradmit',body:p.body,extraMeta:`<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}">`}));
+    writePage(masterHref(p),shell({title:p.title+' | Astradmit',desc:p.summary,canonical,ogType:'article',ogImage:imgAbs(p),schema,masters:true,authorName:'Astradmit',body:catalogue.posts.get(p.slug).body,extraMeta:`<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}">`}));
   }
 }
 
