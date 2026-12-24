@@ -1,0 +1,209 @@
+[
+  {
+    "id": "mim",
+    "label": "Management",
+    "icon": "M4 7h16v13H4z M9 7V4h6v3 M4 12h16",
+    "guides": [
+      {
+        "label": "MiM",
+        "slug": "master-in-management-degrees-careers-admissions"
+      }
+    ]
+  },
+  {
+    "id": "fin",
+    "label": "Finance, financial analysis & accounting",
+    "icon": "M3 20h18 M6 17V9 M12 17V4 M18 17V12",
+    "guides": [
+      {
+        "label": "Finance",
+        "slug": "masters-in-finance-degrees-careers-admissions"
+      },
+      {
+        "label": "Accounting",
+        "slug": "masters-in-accounting-degrees-professional-pathways"
+      }
+    ]
+  },
+  {
+    "id": "qfe",
+    "label": "Financial engineering & economics",
+    "icon": "M3 18l5-5 4 3 8-10 M15 6h5v5",
+    "guides": [
+      {
+        "label": "Quantitative finance",
+        "slug": "financial-engineering-quantitative-finance-masters-guide"
+      },
+      {
+        "label": "Economics",
+        "slug": "masters-in-economics-degrees-careers-admissions"
+      }
+    ]
+  },
+  {
+    "id": "bai",
+    "label": "Business analytics & artificial intelligence",
+    "icon": "M4 4h16v16H4z M8 15l3-4 3 2 3-5",
+    "guides": [
+      {
+        "label": "Business analytics",
+        "slug": "masters-in-business-analytics-degrees-careers"
+      },
+      {
+        "label": "AI and ML",
+        "slug": "masters-artificial-intelligence-guide"
+      }
+    ]
+  },
+  {
+    "id": "cis",
+    "label": "Computer science, machine learning & information systems",
+    "icon": "M4 4h16v12H4z M8 20h8 M12 16v4 M9 8l-2 2 2 2 M15 8l2 2-2 2",
+    "guides": [
+      {
+        "label": "Computer science",
+        "slug": "masters-computer-science-guide"
+      },
+      {
+        "label": "Machine learning",
+        "slug": "masters-machine-learning-guide"
+      },
+      {
+        "label": "Information systems",
+        "slug": "masters-information-systems-guide"
+      }
+    ]
+  },
+  {
+    "id": "eng",
+    "label": "Mechanical, electrical & robotics engineering",
+    "icon": "M12 3l2 3 4 1 1 4 3 1-3 2-1 4-4 1-2 3-2-3-4-1-1-4-3-2 3-1 1-4 4-1z M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6",
+    "guides": [
+      {
+        "label": "Mechanical",
+        "slug": "masters-mechanical-engineering-guide"
+      },
+      {
+        "label": "Electrical",
+        "slug": "masters-electrical-engineering-guide"
+      },
+      {
+        "label": "Robotics",
+        "slug": "masters-robotics-guide"
+      }
+    ]
+  },
+  {
+    "id": "sie",
+    "label": "Strategy, international business & entrepreneurship",
+    "icon": "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M3 12h18 M12 3c-5 5-5 13 0 18 M12 3c5 5 5 13 0 18",
+    "guides": [
+      {
+        "label": "Strategy",
+        "slug": "masters-strategy-consulting-guide"
+      },
+      {
+        "label": "International business",
+        "slug": "masters-international-business-guide"
+      },
+      {
+        "label": "Entrepreneurship",
+        "slug": "masters-entrepreneurship-guide"
+      }
+    ]
+  },
+  {
+    "id": "bio",
+    "label": "Biotechnology & biomedical engineering",
+    "icon": "M6 3c0 8 12 10 12 18 M18 3c0 8-12 10-12 18 M8 6h8 M8 18h8",
+    "guides": [
+      {
+        "label": "Biotechnology",
+        "slug": "masters-biotechnology-guide"
+      },
+      {
+        "label": "Biomedical and related",
+        "slug": "masters-biomedical-engineering-guide"
+      }
+    ]
+  },
+  {
+    "id": "scm",
+    "label": "Supply chain & marketing",
+    "icon": "M3 7l9-4 9 4v10l-9 4-9-4z M3 7l9 4 9-4 M12 11v10",
+    "guides": [
+      {
+        "label": "Supply chain",
+        "slug": "masters-supply-chain-guide"
+      },
+      {
+        "label": "Marketing",
+        "slug": "masters-marketing-guide"
+      }
+    ]
+  },
+  {
+    "id": "mst",
+    "label": "Mathematics & statistics",
+    "icon": "M19 4H5l8 8-8 8h14",
+    "guides": [
+      {
+        "label": "Mathematics",
+        "slug": "masters-mathematics-guide"
+      },
+      {
+        "label": "Statistics",
+        "slug": "masters-statistics-guide"
+      }
+    ]
+  },
+  {
+    "id": "pol",
+    "label": "Policy, international affairs & development",
+    "icon": "M3 9l9-6 9 6 M5 10v8 M12 10v8 M19 10v8 M3 21h18",
+    "guides": [
+      {
+        "label": "Public policy",
+        "slug": "masters-public-policy-guide"
+      },
+      {
+        "label": "International affairs",
+        "slug": "masters-international-affairs-guide"
+      },
+      {
+        "label": "Development",
+        "slug": "masters-development-studies-guide"
+      }
+    ]
+  },
+  {
+    "id": "lhc",
+    "label": "Law & human–computer interaction",
+    "icon": "M12 3v17 M5 6h14 M6 6l-4 7h8z M18 6l-4 7h8z M7 21h10",
+    "guides": [
+      {
+        "label": "Law",
+        "slug": "masters-law-llm-guide"
+      },
+      {
+        "label": "HCI",
+        "slug": "masters-human-computer-interaction-guide"
+      }
+    ]
+  },
+  {
+    "id": "arc",
+    "label": "Architecture practice & architectural design",
+    "icon": "M3 21V9l8-5v17 M11 8l10-3v16 M3 21h18 M6 12v2 M15 10v2 M18 10v2",
+    "guides": [
+      {
+        "label": "Architecture",
+        "slug": "masters-architecture-guide"
+      },
+      {
+        "label": "Design and urbanism",
+        "slug": "masters-architectural-design-urbanism-guide"
+      }
+    ]
+  }
+]
