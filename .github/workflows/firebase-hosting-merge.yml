@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '24'
       # Scheduled runs only: compare YouTube with the Shorts list already live on the site.
       # If there is nothing new, the three steps below are skipped and the live site is left untouched.
       - name: Check YouTube for new Shorts
@@ -41,3 +41,4 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ASTRADMIT_WEBSITE }}
           channelId: live
           projectId: astradmit-website
+          firebaseToolsVersion: '16.0.1' # pin the CLI to avoid unexpected major-version changes

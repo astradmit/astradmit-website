@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '24'
       - name: Fetch the latest YouTube Shorts for the carousel
         run: node scripts/build-shorts.mjs
       - name: Build the Resources pages (articles and videos)
@@ -25,3 +25,4 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ASTRADMIT_WEBSITE }}
           projectId: astradmit-website
+          firebaseToolsVersion: '16.0.1' # pin the CLI to avoid unexpected major-version changes
