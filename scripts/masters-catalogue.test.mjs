@@ -42,3 +42,14 @@ test('rejects a published guide with no mapping, duplicates, or missing anchors 
   assert.throws(()=>createMastersCatalogue([...domains,{id:'a',label:'A',icon:'M1',guides:[{slug:'mim',label:'MiM'}]}],[mim]),/duplicate programme-guide mapping/);
   assert.throws(()=>createMastersCatalogue(domains,[mim]).homepage('<strong>1</strong>'),/data-master-count/);
 });
+
+test('counts the same degree title once across domains, preserving separate guide links and search keys',()=>{
+  const first=guide('mim',[award('mim','master','MSc Management',['A'])]);
+  const second=guide('fin',[award('fin','master','MSc  MANAGEMENT',['B'])]);
+  const c=createMastersCatalogue(domains,[first,second]);
+  assert.deepEqual(c.count,{domains:2,guides:2,degrees:1});
+  const result=c.render('<!--MASTERS:FAMILIES-->');
+  assert.equal([...result.matchAll(/data-degree-key="msc management"/g)].length,2);
+  assert.match(result,/mim.html#mim-degree-master/);
+  assert.match(result,/fin.html#fin-degree-master/);
+});
