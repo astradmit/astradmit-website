@@ -12,6 +12,10 @@ const plain = value => value.replace(/<[^>]*>/g, '').replace(/&(#x[\da-f]+|#\d+|
 }).replace(/\s+/g, ' ').trim();
 const rows = html => [...html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)];
 const tbody = html => [...html.matchAll(/<tbody\b[^>]*>([\s\S]*?)<\/tbody>/g)].map(m => m[1]).join('');
+// Count distinct displayed degree titles globally, without merging guide links or
+// dropping university examples. A title may appear in multiple pathways.
+const degreeKey = title => title.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+const distinctDegrees = guides => new Set(guides.flatMap(g => g.degrees.map(d => d.key))).size;
 const href = slug => `/resources/masters/${slug}.html`;
 const validId = id => typeof id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id);
 const plural = (n, singular) => `${n} ${singular}${n === 1 ? '' : 's'}`;
@@ -35,7 +39,7 @@ function guideData(post) {
       return name;
     });
     if (!universities.length) throw new Error(`${post.rel}: no university rows in ${id}`);
-    return { id, title, universities };
+    return { id, title, key:degreeKey(title), universities, search:plain(body) };
   });
   const comparison = post.body.match(/<section\b[^>]*\bdata-nav="university-comparison"[^>]*>([\s\S]*?)<\/section>/)?.[1];
   if (!comparison || !rows(tbody(comparison)).length) throw new Error(`${post.rel}: missing detailed university comparison`);
@@ -71,14 +75,14 @@ export function createMastersCatalogue(domainMap, publishedPosts) {
       // Unpublished/draft/removed guide mappings do not create links or inflate counts.
       if (post) guides.push({...post, label:entry.label});
     }
-    if (guides.length) families.push({...family, guides, degreeCount:guides.reduce((n,p) => n + p.degrees.length, 0)});
+    if (guides.length) families.push({...family, guides, degreeCount:distinctDegrees(guides)});
   }
   const unmapped = [...posts.keys()].filter(slug => !assigned.has(slug));
   if (unmapped.length) throw new Error(`Map each published Master’s guide to exactly one domain in catalogue.json: ${unmapped.join(', ')}`);
-  const count = {domains:families.length, guides:posts.size, degrees:families.reduce((n,f) => n + f.degreeCount, 0)};
+  const count = {domains:families.length, guides:posts.size, degrees:distinctDegrees([...posts.values()])};
   const description = family => `${plural(family.guides.length,'guide')} · ${plural(family.degreeCount,'degree option')}`;
-  const familiesHTML = families.map(f => `<details class="family" data-family="${esc(f.id.toUpperCase())}" id="family-${esc(f.id)}"><summary>${icon(f.icon)}<span class="family-label"><strong>${esc(f.label)}</strong><small>${description(f)}</small></span><span aria-hidden="true" class="plus"></span></summary><div class="family-content">${f.guides.map(g => `<div class="pathway"><div class="path-head"><h3>${esc(g.label)}</h3><a class="inline-link" href="${href(g.slug)}">Read guide <span aria-hidden="true">→</span></a></div><ul class="course-list">${g.degrees.map(d => `<li class="course-link" data-search="${esc([d.title,d.universities.join('; '),f.label,g.label].join(' ').toLowerCase())}"><a href="${href(g.slug)}#${esc(d.id)}"><span>${esc(d.title)}</span><span class="count">${d.universities.length} <span aria-hidden="true">›</span></span></a></li>`).join('')}</ul></div>`).join('')}</div></details>`).join('');
-  const guideCards = families.flatMap(f => f.guides.map(g => `<a class="guide-index-card" data-search="${esc([g.title,f.label,g.label].join(' ').toLowerCase())}" href="${href(g.slug)}">${icon(f.icon)}<span><small>${esc(f.label)}</small><strong>${esc(g.title)}</strong><span class="small muted">${plural(g.examples,'university example')}</span></span><span aria-hidden="true" class="arrow">›</span></a>`)).join('');
+  const familiesHTML = families.map(f => `<details class="family" data-family="${esc(f.id.toUpperCase())}" id="family-${esc(f.id)}"><summary>${icon(f.icon)}<span class="family-label"><strong>${esc(f.label)}</strong><small>${description(f)}</small></span><span aria-hidden="true" class="plus"></span></summary><div class="family-content">${f.guides.map(g => `<div class="pathway"><div class="path-head"><h3>${esc(g.label)}</h3><a class="inline-link" href="${href(g.slug)}">Read guide <span aria-hidden="true">→</span></a></div><ul class="course-list">${g.degrees.map(d => `<li class="course-link" data-degree-key="${esc(d.key)}" data-search="${esc([d.title,d.universities.join('; '),d.search,f.label,g.label].join(' ').toLowerCase())}"><a href="${href(g.slug)}#${esc(d.id)}"><span>${esc(d.title)}</span><span class="count">${d.universities.length} <span aria-hidden="true">›</span></span></a></li>`).join('')}</ul></div>`).join('')}</div></details>`).join('');
+  const guideCards = families.flatMap(f => f.guides.map(g => `<a class="guide-index-card" data-search="${esc([g.title,g.summary,...(g.tags || []),f.label,g.label,...g.degrees.map(d=>d.title)].join(' ').toLowerCase())}" href="${href(g.slug)}">${icon(f.icon)}<span><small>${esc(f.label)}</small><strong>${esc(g.title)}</strong><span class="small muted">${plural(g.examples,'university example')}</span></span><span aria-hidden="true" class="arrow">›</span></a>`)).join('');
   const domainCards = families.map(f => `<a href="/resources/masters/index.html#family-${esc(f.id)}"><strong>${esc(f.label)}</strong><span>${description(f)}</span><b aria-hidden="true">›</b></a>`).join('');
   return {
     count, posts,

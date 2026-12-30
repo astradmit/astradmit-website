@@ -225,7 +225,7 @@ if (fs.existsSync(POSTS_DIR)) {
     slugs.set(slug, rel);
     if (meta.layout === 'masters-guide') {
       if (['index', 'guides'].includes(slug)) { fail(rel, 'Reserved Master’s guide slug.'); continue; }
-      mastersPosts.push({file:f, rel, slug, type:'article', title:meta.title, date:meta.date, updated:meta.updated && /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) ? meta.updated : meta.date, summary:meta.summary, image:meta.image || '', tags:[], author:meta.author || 'Astradmit', body});
+      mastersPosts.push({file:f, rel, slug, type:'article', title:meta.title, date:meta.date, updated:meta.updated && /^\d{4}-\d{2}-\d{2}$/.test(meta.updated) ? meta.updated : meta.date, summary:meta.summary, seoTitle:meta.seo_title || meta.title, metaDescription:meta.meta_description || meta.summary, image:meta.image || '', tags:(meta.tags || '').split(',').map(t=>t.trim()).filter(Boolean), author:meta.author || 'Astradmit', body});
       continue;
     }
     const education = meta.education || DEFAULT_PATHWAY;
@@ -393,7 +393,7 @@ if (mastersPosts.length) {
     const canonical=guideURL(p);
     const publisher={'@type':'Organization','@id':ORG_ID,name:'Astradmit',logo:{'@type':'ImageObject',url:ORIGIN+'/assets/img/logo.svg'}};
     const schema=[{'@context':'https://schema.org','@type':'Article',headline:p.title,description:p.summary,image:[imgAbs(p)],datePublished:p.date,dateModified:p.updated,author:{'@type':'Organization','@id':ORG_ID,name:'Astradmit'},publisher,mainEntityOfPage:{'@type':'WebPage','@id':canonical},inLanguage:'en'},masterCrumbs(canonical,p.title)];
-    writePage(masterHref(p),shell({title:p.title+' | Astradmit',desc:p.summary,canonical,ogType:'article',ogImage:imgAbs(p),schema,masters:true,authorName:'Astradmit',body:catalogue.posts.get(p.slug).body,extraMeta:`<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}">`}));
+    writePage(masterHref(p),shell({title:p.seoTitle+' | Astradmit',desc:p.metaDescription,canonical,ogType:'article',ogImage:imgAbs(p),schema,masters:true,authorName:'Astradmit',body:catalogue.posts.get(p.slug).body,extraMeta:`<meta property="article:published_time" content="${p.date}"><meta property="article:modified_time" content="${p.updated}">`}));
   }
 }
 
